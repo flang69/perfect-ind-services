@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+ <title id="title">Export-grade wooden box</title><desc id="desc">Illustrated export case with reinforced edges on a warm studio background.</desc>
+ <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f1e8dc"/><stop offset="1" stop-color="#d7c0a7"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#ca9967"/><stop offset="1" stop-color="#94613b"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="17"/></filter></defs>
+ <path fill="url(#bg)" d="M0 0h1200v640H0z"/><ellipse cx="600" cy="525" rx="300" ry="31" fill="#4a3526" opacity=".19" filter="url(#shadow)"/>
+ <g transform="translate(300 120)"><path fill="#805333" d="m90 80 390 0 92 58H180z"/><path fill="#aa7549" d="m90 80 90 58v270L90 355z"/><path fill="url(#wood)" d="M180 138h392v270H180z"/>
+ <g fill="#dfc29d"><path d="M180 138h36v270h-36zM536 138h36v270h-36z"/><path d="M180 138h392v25H180zM180 383h392v25H180z"/></g>
+ <g fill="none" stroke="#70482d" stroke-width="4" opacity=".4"><path d="M98 133h70M98 195h70M98 257h70M98 319h70"/><path d="M225 205h300M225 268h300M225 331h300"/></g>
+ <path fill="#6e482d" d="M320 215h110v80H320z"/><path fill="#e6d4b5" d="M332 227h86v56h-86z"/><path fill="#6e482d" d="M345 241h60v7h-60zM345 256h45v6h-45z"/>
+ <path fill="#e4c99e" d="m180 408-30 48h390l32-48z"/><g fill="#b98959"><path d="M188 420h72v22h-72zM278 420h72v22h-72zM368 420h72v22h-72zM458 420h72v22h-72z"/></g>
+ <g fill="#503927"><circle cx="198" cy="151" r="4"/><circle cx="554" cy="151" r="4"/><circle cx="198" cy="395" r="4"/><circle cx="554" cy="395" r="4"/></g></g>
+ <text x="600" y="588" text-anchor="middle" fill="#77583e" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">EXPORT READY • MADE TO MEASURE</text>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+ <title id="title">Custom wooden pallet and base</title><desc id="desc">Illustrated timber pallet base with sturdy timber runners.</desc>
+ <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#eee3d7"/><stop offset="1" stop-color="#cdb092"/></linearGradient><linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c89560"/><stop offset="1" stop-color="#875932"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter></defs>
+ <path fill="url(#bg)" d="M0 0h1200v640H0z"/><ellipse cx="600" cy="500" rx="330" ry="32" fill="#503724" opacity=".2" filter="url(#shadow)"/>
+ <g transform="translate(205 170)"><path fill="#8b5b35" d="m100 66 560 0 90 54H190z"/><path fill="url(#wood)" d="M190 120h560v130H190z"/><g fill="#d9ac78"><path d="M190 120h48v130h-48zM318 120h48v130h-48zM446 120h48v130h-48zM574 120h48v130h-48zM702 120h48v130h-48z"/></g><g fill="#70472b" opacity=".55"><path d="M247 134h60v100h-60zM375 134h60v100h-60zM503 134h60v100h-60zM631 134h60v100h-60z"/></g>
+ <path fill="#98643b" d="M190 250h560l-38 57H228z"/><g fill="#c18b56"><path d="M230 255h120l-12 38H218zM380 255h120l-5 38H380zM530 255h120l8 38H518z"/></g>
+ <path fill="#754a2a" d="M220 307h110v68H220zM415 307h110v68H415zM610 307h110v68H610z"/><path fill="#c9935d" d="M220 307h110v18H220zM415 307h110v18H415zM610 307h110v18H610z"/><g fill="#543923"><circle cx="275" cy="348" r="5"/><circle cx="470" cy="348" r="5"/><circle cx="665" cy="348" r="5"/></g></g>
+ <text x="600" y="590" text-anchor="middle" fill="#77583e" font-family="Arial,sans-serif" font-size="18" letter-spacing="5">CUSTOM PALLETS &amp; BASES</text>
+</svg>

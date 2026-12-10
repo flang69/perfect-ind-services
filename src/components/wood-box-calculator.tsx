@@ -8,6 +8,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Box } from "lucide-react";
 import { PRICING, formatINR } from "@/lib/pricing";
 import WoodBoxSceneLoader from "@/components/wood-box-scene-loader";
+import { businessWhatsAppNumber } from "@/lib/business";
+import { saveQuoteAndOpenWhatsApp } from "@/lib/whatsapp-quote";
 
 const schema = z.object({
   length: z.number({ error: "Enter a length" }).positive("Must be greater than zero"),
@@ -19,11 +21,13 @@ type Values = z.infer<typeof schema>;
 type Unit = "inches" | "cm" | "feet";
 const unitNames: Record<Unit, string> = { inches: "in", cm: "cm", feet: "ft" };
 const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
-const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210"; // Replace with your WhatsApp number, country code first, no + or spaces.
+const waNumber = businessWhatsAppNumber();
 
 export default function WoodBoxCalculator() {
   const [unit, setUnit] = useState<Unit>("inches");
-  const { register, watch, formState: { errors } } = useForm<Values>({
+  const [savingQuote, setSavingQuote] = useState(false);
+  const [quoteStatus, setQuoteStatus] = useState("");
+  const { register, watch, formState: { errors, isValid } } = useForm<Values>({
     resolver: zodResolver(schema),
     mode: "onChange",
     defaultValues: { length: 24, width: 12, height: 12, quantity: 10 },
@@ -47,6 +51,20 @@ export default function WoodBoxCalculator() {
   const quote = `Hello Perfect Industrial Services, please quote a wooden box: ${length} × ${width} × ${height} ${unitNames[unit]}, quantity ${quantity}. Estimated volume ${number.format(totalCft)} CFT; estimated total ${formatINR(total)}.`;
   const quoteUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(quote)}`;
 
+  const sendQuote = async () => {
+    setSavingQuote(true);
+    setQuoteStatus("");
+    const saved = await saveQuoteAndOpenWhatsApp(quoteUrl, {
+      service: "Wooden Boxes",
+      source: "wood_box_calculator",
+      channel: "whatsapp",
+      message: quote,
+      quoteDetails: { length, width, height, unit, quantity, cftPerBox: cft, totalCft, ratePerCFT: PRICING.woodenBox.perCFT, estimatedINR: total },
+    });
+    setQuoteStatus(saved ? "Quote saved for review. WhatsApp is open; tap Send to deliver it." : "WhatsApp is open. Connect Supabase to save this quote for review.");
+    setSavingQuote(false);
+  };
+
   const fields: Array<{ name: keyof Values; label: string; step: string }> = [
     { name: "length", label: "Length", step: "any" },
     { name: "width", label: "Width", step: "any" },
@@ -66,7 +84,8 @@ export default function WoodBoxCalculator() {
         <div className="mt-6 space-y-3 border-t border-[#ede5dc] pt-5 text-sm"><div className="flex justify-between gap-3"><span>Volume per box</span><b>{number.format(cft)} CFT</b></div><div className="flex justify-between gap-3"><span>Total volume</span><b>{number.format(totalCft)} CFT</b></div><div className="flex justify-between gap-3"><span>Rate</span><b>{formatINR(PRICING.woodenBox.perCFT)} / CFT</b></div></div>
         <div className="mt-5 rounded-2xl bg-[#3c2b20] p-5 text-white"><span className="text-xs uppercase tracking-widest text-white/65">Estimated total</span><AnimatePresence mode="wait" initial={false}><motion.p key={Math.round(total)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }} aria-live="polite" className="mt-1 text-3xl font-extrabold">{formatINR(total)}</motion.p></AnimatePresence></div>
         <p className="mt-4 text-xs leading-5 text-[#776b60]">Estimated price. Final quote may vary with wood type, finish, and design.</p>
-        <a href={quoteUrl} target="_blank" rel="noreferrer" className="btn btn-dark mt-5">Send this quote on WhatsApp <ArrowUpRight size={15}/></a>
+        <button type="button" disabled={!isValid || savingQuote} onClick={sendQuote} className="btn mt-5 !bg-[#128C4A] !text-white disabled:cursor-not-allowed disabled:opacity-55">{savingQuote ? "Preparing quote…" : "Send this quote on WhatsApp"} <ArrowUpRight size={15}/></button>
+        {quoteStatus && <p className="mt-3 text-xs text-[#68736d]" role="status" aria-live="polite">{quoteStatus}</p>}
       </div>
       <div><div className="mb-3 flex items-center gap-2 text-sm font-bold text-[#765238]"><Box size={18}/> Live size preview</div><WoodBoxSceneLoader dimensionScale={dimensionsInFeet}/><p className="mt-3 text-xs text-[#776b60]">Drag to rotate. The preview proportions update with your dimensions.</p></div>
     </div>

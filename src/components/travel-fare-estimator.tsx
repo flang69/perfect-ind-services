@@ -7,15 +7,19 @@ import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Clock3, MapPinned } from "lucide-react";
 import { PRICING, formatINR } from "@/lib/pricing";
+import { businessWhatsAppNumber } from "@/lib/business";
+import { saveQuoteAndOpenWhatsApp } from "@/lib/whatsapp-quote";
 
 const schema = z.object({ hours: z.number({ error: "Enter expected hours" }).positive("Must be greater than zero"), km: z.number({ error: "Enter expected kilometres" }).positive("Must be greater than zero"), days: z.number({ error: "Enter number of days" }).int("Use whole days").positive("Must be at least 1") });
 type Values = z.infer<typeof schema>;
 type Mode = "local" | "outstation";
-const waNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210"; // Replace with your WhatsApp number, country code first, no + or spaces.
+const waNumber = businessWhatsAppNumber();
 
 export default function TravelFareEstimator() {
   const [mode, setMode] = useState<Mode>("local");
-  const { register, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), mode: "onChange", defaultValues: { hours: 8, km: 80, days: 1 } });
+  const [savingQuote, setSavingQuote] = useState(false);
+  const [quoteStatus, setQuoteStatus] = useState("");
+  const { register, watch, formState: { errors, isValid } } = useForm<Values>({ resolver: zodResolver(schema), mode: "onChange", defaultValues: { hours: 8, km: 80, days: 1 } });
   const value = watch();
   const hours = Number.isFinite(value.hours) ? value.hours : 0;
   const km = Number.isFinite(value.km) ? value.km : 0;
@@ -25,7 +29,24 @@ export default function TravelFareEstimator() {
   const outstationTotal = days * PRICING.outstation.price;
   const total = mode === "local" ? PRICING.localTravel.basePrice + extraKm + extraHours : outstationTotal;
   const description = mode === "local" ? `local ride, ${hours} hours and ${km} km` : `outstation ride, ${days} days at ${formatINR(PRICING.outstation.price)} ${PRICING.outstation.unit}`;
-  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hello Perfect Industrial Services, I would like to book an estimated ${description}. Estimated fare: ${formatINR(total)}. Please confirm availability and final charges.`)}`;
+  const quote = `Hello Perfect Industrial Services, I would like to book an estimated ${description}. Estimated fare: ${formatINR(total)}. Please confirm availability and final charges.`;
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(quote)}`;
+
+  const sendQuote = async () => {
+    setSavingQuote(true);
+    setQuoteStatus("");
+    const saved = await saveQuoteAndOpenWhatsApp(url, {
+      service: "Tours & Travels",
+      source: "travel_calculator",
+      channel: "whatsapp",
+      message: quote,
+      quoteDetails: mode === "local"
+        ? { mode, expectedHours: hours, expectedKm: km, baseFareINR: PRICING.localTravel.basePrice, extraKmINR: extraKm, extraHoursINR: extraHours, estimatedINR: total }
+        : { mode, days, pricePerDayINR: PRICING.outstation.price, estimatedINR: total },
+    });
+    setQuoteStatus(saved ? "Fare request saved for review. WhatsApp is open; tap Send to deliver it." : "WhatsApp is open. Connect Supabase to save this fare request for review.");
+    setSavingQuote(false);
+  };
 
   return <section id="fare-estimator" className="rounded-[28px] bg-[#eaf1f6] p-6 md:p-10" aria-labelledby="fare-title">
     <div className="mb-8"><span className="eyebrow !text-[#3479aa]">Plan your ride</span><h2 id="fare-title" className="section-title mt-4">Travel fare estimator.</h2></div>
@@ -36,7 +57,8 @@ export default function TravelFareEstimator() {
         <div className="mt-6 space-y-3 border-t border-[#e5edf2] pt-5 text-sm"><div className="flex justify-between"><span>Base fare</span><b>{formatINR(mode === "local" ? PRICING.localTravel.basePrice : outstationTotal)}</b></div>{mode === "local" && <><div className="flex justify-between"><span>Extra km charge</span><b>{formatINR(extraKm)}</b></div><div className="flex justify-between"><span>Extra hour charge</span><b>{formatINR(extraHours)}</b></div></>}</div>
         <div className="mt-5 rounded-2xl bg-[#17324a] p-5 text-white"><span className="text-xs uppercase tracking-widest text-white/65">Estimated fare</span><AnimatePresence mode="wait" initial={false}><motion.p key={Math.round(total)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .2 }} aria-live="polite" className="mt-1 text-3xl font-extrabold">{formatINR(total)}</motion.p></AnimatePresence></div>
         <p className="mt-4 text-xs leading-5 text-[#526d80]">Toll, parking, and driver allowances (if any) extra.</p>
-        <a href={url} target="_blank" rel="noreferrer" className="btn btn-dark mt-5">Book on WhatsApp <ArrowUpRight size={15}/></a>
+        <button type="button" onClick={sendQuote} disabled={!isValid || savingQuote} className="btn mt-5 !bg-[#128C4A] !text-white disabled:cursor-not-allowed disabled:opacity-55">{savingQuote ? "Preparing booking…" : "Book on WhatsApp"} <ArrowUpRight size={15}/></button>
+        {quoteStatus && <p className="mt-3 text-xs text-[#68736d]" role="status" aria-live="polite">{quoteStatus}</p>}
       </div>
       <aside className="space-y-4" aria-label="Travel rate cards"><article className="rounded-2xl border border-[#cbdce8] bg-white/80 p-6"><div className="flex items-center gap-3 text-[#3479aa]"><Clock3 size={20}/><h3 className="font-bold">Local package</h3></div><p className="mt-4 text-2xl font-extrabold text-[#17324a]">{formatINR(PRICING.localTravel.basePrice)} <span className="text-sm font-semibold">for {PRICING.localTravel.baseHours} hrs / {PRICING.localTravel.baseKm} km</span></p><p className="mt-3 text-sm leading-6 text-[#617584]">Extra km: {formatINR(PRICING.localTravel.extraKmRate)}/km. Extra hour: {formatINR(PRICING.localTravel.extraHourRate)}/hr.</p></article><article className="rounded-2xl border border-[#cbdce8] bg-white/80 p-6"><div className="flex items-center gap-3 text-[#3479aa]"><MapPinned size={20}/><h3 className="font-bold">Outstation</h3></div><p className="mt-4 text-2xl font-extrabold text-[#17324a]">{formatINR(PRICING.outstation.price)} <span className="text-sm font-semibold">{PRICING.outstation.unit}</span></p></article></aside>
     </div>

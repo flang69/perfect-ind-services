@@ -14,15 +14,15 @@ Open http://localhost:3000.
 
 ## Configure before launch
 
-- Set `NEXT_PUBLIC_WHATSAPP_NUMBER` in `.env.local` to the business WhatsApp number in international format, digits only (no `+`).
-- Replace the placeholder contact details on `/contact`.
+- Business phone, WhatsApp, email, GSTIN and registered name are centralized in `src/lib/business.ts`; optional environment overrides are listed in `.env.example`.
+- Configure Supabase using the setup steps in [`supabase/README.md`](supabase/README.md). Apply the SQL migration and set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
 - Replace demo package names, pricing, product details and imagery with verified business information.
 - Add real testimonials only with customer permission.
 - Configure `NEXT_PUBLIC_SITE_URL` for production metadata.
 
 ## Notes
 
-- Enquiry forms validate with React Hook Form + Zod, then open a prefilled WhatsApp message. They do not store or email submissions.
+- Enquiry forms validate with React Hook Form + Zod and store leads in Supabase when configured. After a successful save, the customer can continue the enquiry in WhatsApp.
 - The map uses OpenStreetMap tiles. Review tile usage policy before high-traffic production deployment.
 - Images currently use remote Unsplash URLs as visual placeholders. For production, download licensed/owned assets into `public/images` and use `next/image`.
 - The 3D wooden box is a procedural illustrative model, not a manufacturing specification.
